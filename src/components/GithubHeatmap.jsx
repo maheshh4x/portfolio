@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 const GithubHeatmap = () => {
-  const [grid, setGrid] = useState([]);
-
-  useEffect(() => {
+  const [grid] = useState(() => {
     // Generate mock contribution data (52 weeks x 7 days)
     const newGrid = [];
     for (let c = 0; c < 52; c++) {
@@ -15,8 +13,8 @@ const GithubHeatmap = () => {
       }
       newGrid.push(col);
     }
-    setGrid(newGrid);
-  }, []);
+    return newGrid;
+  });
 
   const getColor = (intensity) => {
     switch(intensity) {

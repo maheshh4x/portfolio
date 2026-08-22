@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'ymcb4416@gmail.com';
+    }
+    match /projects/{projectId} {
+      allow read: if resource.data.status != 'draft' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /certifications/{certificationId} {
+      allow read: if resource.data.status != 'draft' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /settings/site {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /messages/{messageId} {
+      allow create: if request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.message is string;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+    }
+    match /experience/{documentId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /achievements/{documentId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /services/{documentId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /testimonials/{documentId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /blog/{documentId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}

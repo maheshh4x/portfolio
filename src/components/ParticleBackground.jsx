@@ -1,5 +1,43 @@
 import React, { useEffect, useRef } from 'react';
 
+class Particle {
+  constructor(x, y, dx, dy, size, ctx, canvas, mouse) {
+    this.x = x;
+    this.y = y;
+    this.dx = dx;
+    this.dy = dy;
+    this.size = size;
+    this.ctx = ctx;
+    this.canvas = canvas;
+    this.mouse = mouse;
+  }
+
+  draw() {
+    this.ctx.beginPath();
+    this.ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+    this.ctx.fillStyle = 'rgba(138, 43, 226, 0.4)';
+    this.ctx.fill();
+  }
+
+  update() {
+    if (this.x > this.canvas.width || this.x < 0) this.dx = -this.dx;
+    if (this.y > this.canvas.height || this.y < 0) this.dy = -this.dy;
+
+    const dx = this.mouse.x - this.x;
+    const dy = this.mouse.y - this.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    if (this.mouse.x !== null && distance < this.mouse.radius && distance > 0) {
+      const force = (this.mouse.radius - distance) / this.mouse.radius;
+      this.x -= (dx / distance) * force * 5;
+      this.y -= (dy / distance) * force * 5;
+    }
+
+    this.x += this.dx;
+    this.y += this.dy;
+    this.draw();
+  }
+}
+
 const ParticleBackground = () => {
   const canvasRef = useRef(null);
 
@@ -25,44 +63,6 @@ const ParticleBackground = () => {
     window.addEventListener('resize', handleResize);
     window.addEventListener('mousemove', handleMouseMove);
 
-    class Particle {
-      constructor(x, y, dx, dy, size) {
-        this.x = x;
-        this.y = y;
-        this.dx = dx;
-        this.dy = dy;
-        this.size = size;
-      }
-      
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
-        ctx.fillStyle = 'rgba(138, 43, 226, 0.4)';
-        ctx.fill();
-      }
-      
-      update() {
-        if (this.x > canvas.width || this.x < 0) this.dx = -this.dx;
-        if (this.y > canvas.height || this.y < 0) this.dy = -this.dy;
-        
-        // Mouse interaction push
-        let dx = mouse.x - this.x;
-        let dy = mouse.y - this.y;
-        let distance = Math.sqrt(dx * dx + dy * dy);
-        if (mouse.x && distance < mouse.radius) {
-          const forceDirX = dx / distance;
-          const forceDirY = dy / distance;
-          const force = (mouse.radius - distance) / mouse.radius;
-          this.x -= forceDirX * force * 5;
-          this.y -= forceDirY * force * 5;
-        }
-
-        this.x += this.dx;
-        this.y += this.dy;
-        this.draw();
-      }
-    }
-
     const initParticles = () => {
       particles = [];
       let numberOfParticles = (canvas.width * canvas.height) / 15000;
@@ -72,7 +72,7 @@ const ParticleBackground = () => {
         let y = Math.random() * (canvas.height - size * 2) + size;
         let dx = (Math.random() - 0.5) * 1;
         let dy = (Math.random() - 0.5) * 1;
-        particles.push(new Particle(x, y, dx, dy, size));
+        particles.push(new Particle(x, y, dx, dy, size, ctx, canvas, mouse));
       }
     };
 

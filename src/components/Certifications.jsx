@@ -41,10 +41,11 @@ const Certifications = () => {
 
           {/* Loaded certifications */}
           {!loading && !error && certifications.map((cert) => (
-            <div
+            <button
               key={cert.id}
-              className="glass-panel glow-card"
-              style={{ padding: '2rem', display: 'flex', flexDirection: 'column', cursor: 'pointer' }}
+              className="glass-panel glow-card certification-card"
+              type="button"
+              style={{ padding: '2rem', display: 'flex', flexDirection: 'column', cursor: 'pointer', textAlign: 'left', color: 'inherit', width: '100%' }}
               onClick={() => setActiveCert(cert)}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
@@ -60,7 +61,7 @@ const Certifications = () => {
                   </span>
                 ))}
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -72,8 +73,13 @@ const Certifications = () => {
           background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)',
           display: 'flex', justifyContent: 'center', alignItems: 'center',
           zIndex: 9999, padding: '1rem'
-        }}>
-          <div style={{
+        }} role="presentation" onClick={() => setActiveCert(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="certificate-title"
+            onClick={(event) => event.stopPropagation()}
+            style={{
             width: '100%', maxWidth: '800px', height: 'auto', minHeight: '550px',
             background: '#fff',
             borderRadius: '12px',
@@ -101,7 +107,7 @@ const Certifications = () => {
 
                 <div style={{ zIndex: 1 }}>
                   <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🏅</div>
-                  <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', color: '#111', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '2rem' }}>
+                  <h1 id="certificate-title" style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', color: '#111', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '2rem' }}>
                     Certificate of Completion
                   </h1>
                   <p style={{ fontSize: '1.2rem', color: '#555', marginBottom: '1rem' }}>This is to certify that</p>

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { GitBranch, Search } from 'lucide-react';
 import { usePortfolioData } from '../hooks/usePortfolioData';
 
 // Skeleton card shown while Firestore data is loading
@@ -16,31 +17,58 @@ const Projects = () => {
   const [activeProject, setActiveProject] = useState(null);
   const [isSimulating, setIsSimulating]   = useState(false);
   const [simulationLogs, setSimulationLogs] = useState([]);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All');
+  const timersRef = useRef([]);
+
+  useEffect(() => () => {
+    timersRef.current.forEach(clearTimeout);
+  }, []);
 
   const handleRunProject = (project) => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
     setActiveProject(project);
     setIsSimulating(true);
     setSimulationLogs([]);
 
     const logs = project.logs || [];
     logs.forEach((log, index) => {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         setSimulationLogs(prev => [...prev, log]);
         if (index === logs.length - 1) setIsSimulating(false);
       }, (index + 1) * 800);
+      timersRef.current.push(timer);
     });
   };
 
   const closeModal = () => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
     setActiveProject(null);
     setSimulationLogs([]);
     setIsSimulating(false);
   };
 
+  const categories = ['All', ...new Set(projects.flatMap(project => project.categories || project.tags || []))];
+  const filteredProjects = projects.filter(project => {
+    const haystack = `${project.title} ${project.description} ${(project.tags || []).join(' ')} ${(project.categories || []).join(' ')}`.toLowerCase();
+    const matchesSearch = haystack.includes(search.toLowerCase());
+    const matchesCategory = category === 'All' || (project.categories || project.tags || []).includes(category);
+    return matchesSearch && matchesCategory;
+  });
+
   return (
     <section id="projects" style={{ position: 'relative' }}>
       <div className="container">
         <h2 className="section-title">Featured Projects</h2>
+
+        <div className="project-tools">
+          <label className="project-search"><Search size={18} aria-hidden="true" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search projects..." aria-label="Search projects" /></label>
+          <div className="project-filters" aria-label="Filter projects by category">
+            {categories.map(item => <button key={item} type="button" className={category === item ? 'filter-active' : ''} onClick={() => setCategory(item)}>{item}</button>)}
+          </div>
+        </div>
 
         {/* Error state */}
         {error && (
@@ -56,9 +84,9 @@ const Projects = () => {
           {loading && !error && [1, 2].map(n => <SkeletonCard key={n} />)}
 
           {/* Loaded projects */}
-          {!loading && !error && projects.map((project) => (
-            <div key={project.id} className="glass-panel glow-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', height: '100%' }}>
-              <div style={{
+          {!loading && !error && filteredProjects.map((project) => (
+            <div key={project.id} className="glass-panel glow-card project-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', height: '100%' }}>
+              <div className="project-media" style={{
                 height: '150px',
                 borderRadius: '12px',
                 background: project.gradient || 'linear-gradient(135deg, #8a2be2, #00e5ff)',
@@ -66,7 +94,7 @@ const Projects = () => {
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 opacity: 0.8
               }}>
-                <span style={{ fontSize: '64px', opacity: 0.7 }}>⚡</span>
+                {project.image ? <img src={project.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }} /> : <span style={{ fontSize: '64px', opacity: 0.7 }}>⚡</span>}
               </div>
               <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--text-main)' }}>{project.title}</h3>
               <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', flexGrow: 1 }}>{project.description}</p>
@@ -83,14 +111,16 @@ const Projects = () => {
                 <button onClick={() => handleRunProject(project)} className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
                   ▶ Run Demo
                 </button>
-                {project.link && project.link !== '#' && project.link !== '' && (
-                  <button onClick={() => window.open(project.link, '_blank')} className="btn-outline" style={{ flex: 1, justifyContent: 'center' }}>
-                    🔗 Link
-                  </button>
+                {project.link && project.link !== '#' && (
+                  <a href={project.link} target="_blank" rel="noreferrer" className="btn-outline" style={{ flex: 1, justifyContent: 'center' }}>
+                    🔗 Live Project
+                  </a>
                 )}
+                {project.github && <a href={project.github} target="_blank" rel="noreferrer" className="btn-outline" aria-label={`View ${project.title} source code`}><GitBranch size={17} aria-hidden="true" /></a>}
               </div>
             </div>
           ))}
+          {!loading && !error && filteredProjects.length === 0 && <div className="empty-state">No projects found.</div>}
         </div>
       </div>
 

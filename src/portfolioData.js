@@ -1,3 +1,43 @@
+export const siteSettingsData = {
+  hero: {
+    name: "Yaralagadda Mahesh",
+    lastName: "Chandra Bose",
+    subtitle: "Computer Science Engineering Student passionate about",
+    highlights: ["Machine Learning", "AI", "Web Development"],
+    photo: "/mahi.jpeg",
+    resumeLink: "#",
+    availability: "Available for new opportunities"
+  },
+  about: {
+    title: "About Me",
+    heading: "Who Am I?",
+    bio: "I'm a Computer Science Engineering student with strong interest in Machine Learning, Artificial Intelligence, and Web Development. Skilled in Python, JavaScript, and problem solving. Motivated to learn new technologies and apply my knowledge to building impactful real-world projects.",
+    photo: "/profile.jpg",
+    stats: ["5+|Projects Built", "3+|Certifications", "8.0|CGPA"],
+    education: [
+      "VVIT University, Andhra Pradesh|B.Tech in Computer Science and Engineering|CGPA: 8/10|2027",
+      "Sri Chaitanya, Andhra Pradesh|State Board|Percentage: 9.2/10|2023",
+      "DR.K.K.R GOWTHAM, Andhra Pradesh|State Board|CGPA: 10/10|2021"
+    ],
+    skills: [
+      "Languages|Python, SQL, JavaScript, HTML, CSS|code",
+      "Data Tools|MS Excel|chart",
+      "Frameworks/Tools|Git, GitHub|tools",
+      "Soft Skills|Problem Solving, Teamwork, Decision Making|brain"
+    ]
+  },
+  contact: {
+    title: "Get In Touch",
+    heading: "Let's build something amazing together.",
+    email: "ymcb4416@gmail.com",
+    phone: "+91-9963509064",
+    location: "India, Andhra Pradesh",
+    github: "https://github.com/maheshh4x",
+    linkedin: "https://www.linkedin.com/in/mahesh-chandra-bose-yarlagadda/",
+    photo: ""
+  }
+};
+
 export const heroData = {
   name: "Yaralagadda Mahesh",
   lastName: "Chandra Bose",
@@ -41,7 +81,7 @@ export const projectsData = [
       "Text: 'Global markets see slight shift due to interest policies.'",
       "Prediction: REAL (Confidence: 94.2%)"
     ],
-    link: "#"
+    link: "https://fake-news-detection-jsmi4swwhhopuxsyregqbv.streamlit.app"
   }
 ];
 
@@ -74,3 +114,5 @@ export const certificationsData = [
     image: ""
   }
 ];
+
+export const experienceData = [];

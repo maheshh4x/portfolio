@@ -5,6 +5,7 @@ import About from './components/About';
 import Projects from './components/Projects';
 import Certifications from './components/Certifications';
 import Contact from './components/Contact';
+import AdditionalSections from './components/AdditionalSections';
 import './index.css';
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
       <main>
         <Hero />
         <About />
+        <AdditionalSections />
         <Projects />
         <Certifications />
         <Contact />

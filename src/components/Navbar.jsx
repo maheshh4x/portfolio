@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Settings } from 'lucide-react';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -15,13 +16,14 @@ const Navbar = () => {
   const navLinks = [
     { name: 'Home', href: '#home' },
     { name: 'About', href: '#about' },
+    { name: 'Experience', href: '#experience' },
     { name: 'Projects', href: '#projects' },
     { name: 'Certifications', href: '#certifications' },
     { name: 'Contact', href: '#contact' },
   ];
 
   return (
-    <nav style={{
+    <nav className="site-nav" style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -34,7 +36,9 @@ const Navbar = () => {
       borderBottom: isScrolled ? '1px solid var(--surface-border)' : '1px solid transparent'
     }}>
       <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <a href="#home" style={{ fontSize: '1.5rem', fontWeight: '800', fontFamily: 'var(--font-display)' }}>
+        <a href="#home" title="Home"
+          style={{ fontSize: '1.5rem', fontWeight: '800', fontFamily: 'var(--font-display)' }}
+        >
           Y <span className="gradient-text">.Bose</span>
         </a>
         
@@ -54,13 +58,26 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Toggle */}
-        <button 
-          className="mobile-nav-toggle"
-          style={{ background: 'transparent', border: 'none', color: 'var(--text-main)', cursor: 'pointer', display: 'block' }}
-          onClick={() => setMobileOpen(!mobileOpen)}
-        >
-          {mobileOpen ? '✕' : '☰'}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <a
+            href="/admin.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open portfolio editor"
+            title="Portfolio editor"
+            style={{ color: 'var(--text-muted)', display: 'inline-flex', padding: '0.35rem' }}
+          >
+            <Settings size={17} aria-hidden="true" />
+          </a>
+          <button 
+            className="mobile-nav-toggle"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            style={{ background: 'transparent', border: 'none', color: 'var(--text-main)', cursor: 'pointer', display: 'block' }}
+            onClick={() => setMobileOpen(!mobileOpen)}
+          >
+            {mobileOpen ? '✕' : '☰'}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Nav */}

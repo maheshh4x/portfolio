@@ -21,6 +21,7 @@ const projectsSeedData = [
       "Bot: 'I hear you. It\u2019s completely normal to feel overwhelmed sometimes. Remember to take deep breaths. How can I support you right now?'"
     ],
     link: ""
+    ,status: "published"
   },
   {
     id: "fake-news-detection",
@@ -40,7 +41,8 @@ const projectsSeedData = [
       "Text: 'Global markets see slight shift due to interest policies.'",
       "Prediction: REAL (Confidence: 94.2%)"
     ],
-    link: ""
+    link: "https://fake-news-detection-jsmi4swwhhopuxsyregqbv.streamlit.app"
+    ,status: "published"
   }
 ];
 
@@ -54,6 +56,7 @@ const certificationsSeedData = [
     skills: ["Generative AI", "Ethics", "Prompt Engineering"],
     gradient: "linear-gradient(135deg, #0078D4, #00a4ef)",
     image: ""
+    ,status: "published"
   },
   {
     id: "ai-google",
@@ -64,6 +67,7 @@ const certificationsSeedData = [
     skills: ["Cloud Computing", "LLMs", "Vertex AI"],
     gradient: "linear-gradient(135deg, #1ea362, #4285F4)",
     image: ""
+    ,status: "published"
   },
   {
     id: "business-analytics",
@@ -74,6 +78,7 @@ const certificationsSeedData = [
     skills: ["Data Analysis", "Excel", "Reporting"],
     gradient: "linear-gradient(135deg, #107c41, #185c37)",
     image: ""
+    ,status: "published"
   }
 ];
 

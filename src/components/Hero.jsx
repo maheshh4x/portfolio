@@ -1,9 +1,12 @@
 import React from 'react';
-import { heroData } from '../portfolioData';
+import { ArrowUpRight, Download } from 'lucide-react';
+import { usePortfolioData } from '../hooks/usePortfolioData';
 
 const Hero = () => {
+  const { settings } = usePortfolioData();
+  const heroData = settings.hero;
   return (
-    <section id="home" style={{ 
+    <section id="home" className="hero-section" style={{ 
       minHeight: '100vh', 
       display: 'flex', 
       alignItems: 'center',
@@ -11,9 +14,9 @@ const Hero = () => {
       position: 'relative'
     }}>
       <div className="container" style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ flex: '1 1 400px', maxWidth: '600px', textAlign: 'left' }}>
-          <div style={{ marginBottom: '1.5rem', display: 'inline-block', padding: '0.4rem 1.2rem', borderRadius: '20px', background: 'rgba(138, 43, 226, 0.1)', border: '1px solid var(--primary)', color: 'var(--secondary)', fontWeight: '600', fontSize: '0.9rem' }}>
-            Available for new opportunities
+        <div className="hero-copy" style={{ flex: '1 1 400px', maxWidth: '600px', textAlign: 'left' }}>
+          <div className="availability-pill" style={{ marginBottom: '1.5rem', display: 'inline-block', padding: '0.4rem 1.2rem', borderRadius: '20px', background: 'rgba(138, 43, 226, 0.1)', border: '1px solid var(--primary)', color: 'var(--secondary)', fontWeight: '600', fontSize: '0.9rem' }}>
+            {heroData.availability}
           </div>
           <h1 style={{ fontSize: 'clamp(3rem, 6vw, 4.5rem)', marginBottom: '1rem', lineHeight: '1.1' }}>
             Hi, I'm <br />
@@ -29,18 +32,18 @@ const Hero = () => {
             ))}
           </h2>
           
-          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+          <div className="hero-actions" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <a href="#projects" className="btn-primary">
-              View My Work →
+              View My Work <ArrowUpRight size={18} aria-hidden="true" />
             </a>
             <button className="btn-outline" onClick={() => window.open(heroData.resumeLink, '_blank')}>
-              📄 Download Resume
+              <Download size={17} aria-hidden="true" /> Download Resume
             </button>
           </div>
         </div>
 
         {heroData.photo && (
-          <div style={{ flex: '1 1 300px', display: 'flex', justifyContent: 'center' }}>
+          <div className="hero-visual" style={{ flex: '1 1 300px', display: 'flex', justifyContent: 'center' }}>
             <div style={{
               width: '100%',
               maxWidth: '350px',
@@ -52,7 +55,7 @@ const Hero = () => {
             }}>
               <img 
                 src={heroData.photo} 
-                alt="Profile" 
+                alt={`${heroData.name} profile`} 
                 style={{
                   width: '100%',
                   height: '100%',
@@ -73,32 +76,6 @@ const Hero = () => {
         )}
       </div>
       
-      {/* Decorative Orbs */}
-      <div style={{ 
-        position: 'absolute', 
-        top: '20%', 
-        left: '10%', 
-        width: '300px', 
-        height: '300px', 
-        background: 'var(--primary)', 
-        filter: 'blur(120px)', 
-        opacity: '0.2', 
-        zIndex: -1,
-        borderRadius: '50%'
-      }} className="animate-float" />
-      <div style={{ 
-        position: 'absolute', 
-        bottom: '10%', 
-        right: '10%', 
-        width: '250px', 
-        height: '250px', 
-        background: 'var(--secondary)', 
-        filter: 'blur(100px)', 
-        opacity: '0.15', 
-        zIndex: -1,
-        borderRadius: '50%',
-        animationDelay: '-3s'
-      }} className="animate-float" />
     </section>
   );
 };

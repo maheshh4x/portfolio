@@ -2,42 +2,75 @@
 // Custom React hook — fetches projects & certifications from Firestore
 import { useState, useEffect } from 'react';
 import { db } from '../firebase';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
+import { certificationsData, experienceData, projectsData, siteSettingsData } from '../portfolioData';
 
-export function usePortfolioData() {
+const sortByOrder = (items) => [...items].sort((left, right) => {
+  const leftOrder = typeof left.order === 'number' ? left.order : Number.MAX_SAFE_INTEGER;
+  const rightOrder = typeof right.order === 'number' ? right.order : Number.MAX_SAFE_INTEGER;
+  return leftOrder - rightOrder;
+});
+
+const publicItems = (items) => items.filter(item => item.status !== 'draft');
+
+export function usePortfolioData({ includeDrafts = false, includeMessages = false } = {}) {
   const [projects, setProjects]           = useState([]);
   const [certifications, setCertifications] = useState([]);
   const [loading, setLoading]             = useState(true);
   const [error, setError]                 = useState(null);
+  const [settings, setSettings]           = useState(siteSettingsData);
+  const [experience, setExperience]     = useState(experienceData);
+  const [messages, setMessages]           = useState([]);
 
   useEffect(() => {
-    async function fetchData() {
-      try {
-        setLoading(true);
-        setError(null);
+    let projectsReady = false;
+    let certificationsReady = false;
+    const markReady = () => {
+      if (projectsReady && certificationsReady) setLoading(false);
+    };
+    const handleError = (err) => {
+      console.error('Firestore fetch error:', err);
+      setProjects(projectsData);
+      setCertifications(certificationsData);
+      setError(null);
+      setLoading(false);
+    };
+    const projectsRef = includeDrafts ? collection(db, 'projects') : query(collection(db, 'projects'), where('status', '==', 'published'));
+    const certificationsRef = includeDrafts ? collection(db, 'certifications') : query(collection(db, 'certifications'), where('status', '==', 'published'));
+    const unsubscribeProjects = onSnapshot(projectsRef, (snapshot) => {
+      const items = sortByOrder(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      setProjects(items.length ? items : projectsData);
+      projectsReady = true;
+      markReady();
+    }, handleError);
+    const unsubscribeCertifications = onSnapshot(certificationsRef, (snapshot) => {
+      const items = sortByOrder(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      setCertifications(items.length ? items : certificationsData);
+      certificationsReady = true;
+      markReady();
+    }, handleError);
+    const unsubscribeSettings = onSnapshot(doc(db, 'settings', 'site'), (snapshot) => {
+      if (snapshot.exists()) setSettings({ ...siteSettingsData, ...snapshot.data() });
+    }, handleError);
+    const collections = [['experience', experienceData, setExperience]];
+    const unsubscribers = collections.map(([name, fallback, setter]) => {
+      const collectionRef = includeDrafts ? collection(db, name) : query(collection(db, name), where('status', '==', 'published'));
+      return onSnapshot(collectionRef, snapshot => {
+      const items = sortByOrder(snapshot.docs.map(item => ({ id: item.id, ...item.data() })));
+      setter(includeDrafts ? (items.length ? items : fallback) : (items.length ? publicItems(items) : fallback));
+      }, handleError);
+    });
+    if (includeMessages) unsubscribers.push(onSnapshot(collection(db, 'messages'), snapshot => {
+      setMessages(snapshot.docs.map(item => ({ id: item.id, ...item.data() })).sort((left, right) => (right.timestamp?.seconds || 0) - (left.timestamp?.seconds || 0)));
+    }, handleError));
 
-        // Fetch projects (ordered by a numeric 'order' field if present)
-        const projectsQuery = query(collection(db, 'projects'), orderBy('order'));
-        const projectsSnap  = await getDocs(projectsQuery);
-        const projectsList  = projectsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return () => {
+      unsubscribeProjects();
+      unsubscribeCertifications();
+      unsubscribeSettings();
+      unsubscribers.forEach(unsubscribe => unsubscribe());
+    };
+  }, [includeDrafts, includeMessages]);
 
-        // Fetch certifications
-        const certsQuery = query(collection(db, 'certifications'), orderBy('order'));
-        const certsSnap  = await getDocs(certsQuery);
-        const certsList  = certsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-        setProjects(projectsList);
-        setCertifications(certsList);
-      } catch (err) {
-        console.error('Firestore fetch error:', err);
-        setError(err.message || 'Failed to load portfolio data.');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchData();
-  }, []);
-
-  return { projects, certifications, loading, error };
+  return { projects: includeDrafts ? projects : publicItems(projects), certifications: includeDrafts ? certifications : publicItems(certifications), experience, messages, settings, loading, error };
 }
