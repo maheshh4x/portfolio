@@ -11,7 +11,7 @@ const emptyCertification = { title: '', issuer: '', date: '', skills: '', image:
 const emptyContent = { title: '', description: '', date: '', link: '', company: '', role: '', status: 'published', image: '', order: 1 };
 const emptySite = siteSettingsData;
 
-const toList = (value) => value.split(',').map(item => item.trim()).filter(Boolean);
+const toList = (value) => (Array.isArray(value) ? value : String(value || '').split(',')).map(item => String(item).trim()).filter(Boolean);
 const fromList = (value) => Array.isArray(value) ? value.join(', ') : value || '';
 const settingsToForm = (value) => ({
   hero: { ...value.hero, highlights: fromList(value.hero.highlights) },
